@@ -1,0 +1,6 @@
+{
+  "name": "FrameFlow Studio",
+  "description": "Zero-server, 100% browser-side WebCodecs video utility workbench for frame extraction, exact-MB compression, aspect ratio cropping, speed/reverse/boomerang, metadata scrubbing, and seekability repair.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
