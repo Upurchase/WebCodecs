@@ -1,0 +1,8 @@
+[build]
+  command = "bun run build"
+  publish = ".next"
+
+[build.environment]
+  # bun.lock uses lockfile format v2, which older Bun releases can't read
+  # (they ignore it and resolve fresh dependency versions instead).
+  BUN_VERSION = "1.4.5"
