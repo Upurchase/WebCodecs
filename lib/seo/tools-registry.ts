@@ -15,7 +15,8 @@ export type ToolSlug =
   | 'crop-video-aspect-ratio'
   | 'reverse-and-speed-video'
   | 'remove-video-metadata'
-  | 'fix-unseekable-video';
+  | 'fix-unseekable-video'
+  | 'webcodecs-frame-xray-lab';
 
 export interface ToolFaqItem {
   question: string;
@@ -50,16 +51,26 @@ export interface ToolDefinition {
 }
 
 export const SITE_NAME = 'FrameFlow Studio';
-export const DEFAULT_SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL || 'https://frameflow-studio.ai.studio'
-).replace(/\/$/, '');
+
+export function normalizeSiteUrl(raw?: string): string {
+  const trimmed = (raw || '').trim().replace(/\/$/, '');
+  if (!trimmed) return 'https://webcodecsapi.vercel.app';
+  const withScheme = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+  try {
+    return new URL(withScheme).origin;
+  } catch {
+    return 'https://webcodecsapi.vercel.app';
+  }
+}
+
+export const DEFAULT_SITE_URL = normalizeSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
 
 export const HUB_SEO = {
   title: 'Private Browser Video Tools — No Upload | FrameFlow Studio',
   description:
     'Free, zero-upload browser video tools powered by WebCodecs. Extract 4K frames, compress to exact MB, crop 9:16, reverse clips, scrub GPS metadata, and fix seekability locally.',
   h1: 'Private Browser Video Tools — Instant, Local, Zero Uploads',
-  lead: 'Six focused video utilities running directly inside your browser via WebCodecs. Your video files never leave your device, carry no watermarks, and require no account.',
+  lead: 'Seven focused video utilities running directly inside your browser via WebCodecs. Your video files never leave your device, carry no watermarks, and require no account.',
   faqs: [
     {
       question: 'Do my videos get uploaded to a server when using FrameFlow Studio?',
@@ -69,7 +80,7 @@ export const HUB_SEO = {
     {
       question: 'Are there watermarks, file count caps, or sign-up gates?',
       answer:
-        'No. All six tools export clean media without watermarks or accounts. The only real-world limits are your browser codec support and available device RAM.',
+        'No. All seven tools export clean media without watermarks or accounts. The only real-world limits are your browser codec support and available device RAM.',
     },
     {
       question: 'Which browsers work best with FrameFlow Studio?',
@@ -509,6 +520,78 @@ export const TOOLS_REGISTRY: ToolDefinition[] = [
         prompt: 'Need clean still frames from your fixed screen recording?',
         targetSlug: 'extract-frames-from-video',
         ctaLabel: 'Extract Frames from Video',
+      },
+    ],
+  },
+  {
+    slug: 'webcodecs-frame-xray-lab',
+    route: '/webcodecs-frame-xray-lab',
+    indexLabel: '07',
+    shortName: 'Frame & GOP X-Ray Lab',
+    navName: 'X-Ray Lab',
+    cardSummary:
+      'Visualize every I-frame keyframe and P/B delta packet on a live bitstream EKG, click any bar to hardware-decode that frame with NAL hex telemetry, and benchmark your browser WebCodecs codec matrix.',
+    metaTitle: 'WebCodecs Frame, GOP & Keyframe Bitstream X-Ray Lab',
+    metaDescription:
+      'Inspect MP4 and WebM I-frame keyframes, GOP intervals, NAL packet hex, and real hardware WebCodecs VideoDecoder/VideoEncoder support directly inside your browser.',
+    h1: 'WebCodecs Frame, GOP & Hardware Codec X-Ray Lab',
+    lead: 'Demux MP4, MOV, WebM, and MKV video packets locally in browser memory, click any frame on the bitrate EKG to hardware-decode it via WebCodecs, and benchmark your device GPU codecs.',
+    primaryKeyword: 'webcodecs frame gop keyframe analyzer online',
+    canvasAriaLabel: 'Interactive WebCodecs bitstream packet timeline and frame decoder workspace',
+    howItWorksSummary:
+      'FrameFlow parses raw ISO BMFF sample tables (stsz, stss, stco, ctts, moof) or Matroska EBML clusters completely client-side to map every compressed video chunk. Selecting any bar locates its nearest preceding IDR keyframe, feeds strictly that minimal packet slice through WebCodecs VideoDecoder, measures actual hardware decode latency, and displays the decoded frame alongside its leading bitstream hex and NAL type.',
+    howItWorksSteps: [
+      {
+        stage: 'Demux Bitstream Packet Map',
+        detail:
+          'Reads compressed video sample offsets, byte sizes, timestamps, and keyframe flags locally in milliseconds with zero server uploads.',
+      },
+      {
+        stage: 'Interactive EKG Frame Decode',
+        detail:
+          'Click any bar along the timeline or jump between keyframes to decode that exact frame slice via VideoDecoder and inspect NAL headers.',
+      },
+      {
+        stage: 'Live Codec Matrix & 1s Keyframe Export',
+        detail:
+          'Benchmark real hardware vs software support across H.264, HEVC, VP8, VP9, and AV1 on your device, or re-encode long-GOP clips to 1-second keyframes.',
+      },
+    ],
+    browserSupportNotes: [
+      'Container demuxing, GOP statistics, and NAL hex inspection work across all modern browsers even if hardware decoding for a specific codec is absent.',
+      'Interactive frame decoding and live hardware benchmarks require WebCodecs VideoDecoder / VideoEncoder (Chrome 94+, Edge 94+, Brave, Safari 16.4+).',
+    ],
+    practicalLimits: [
+      'In-memory packet parsing supports files up to 300 MB safely inside standard desktop and mobile browser tabs.',
+      'Long-GOP videos with 250+ frames between keyframes decode the full slice from the preceding I-frame when clicking a late delta frame—this mirrors how real video players seek.',
+    ],
+    faqs: [
+      {
+        question: 'What does the blue vs slate packet chart show in the X-Ray Lab?',
+        answer:
+          'Each vertical bar represents an actual compressed video packet in your file. Blue bars mark self-contained keyframes (I-frames), while slate bars show smaller predictive delta frames (P/B-frames). Clicking any bar decodes that exact frame via WebCodecs.',
+      },
+      {
+        question: 'How does the Live Device Codec Matrix work without guessing?',
+        answer:
+          'It queries your browser’s native VideoDecoder.isConfigSupported and VideoEncoder.isConfigSupported APIs directly across H.264, HEVC, VP8, VP9, and AV1 for both prefer-hardware and prefer-software acceleration.',
+      },
+      {
+        question: 'Why would I export a Tight 1s-Keyframe MP4 from the X-Ray Lab?',
+        answer:
+          'Videos encoded with 5-second or 10-second gaps between keyframes feel sluggish when scrubbing in editors or chat apps. Rebuilding with 1-second keyframes makes timeline seeking snappy.',
+      },
+    ],
+    nextSteps: [
+      {
+        prompt: 'Found a clip with broken seek headers or Infinity WebM duration?',
+        targetSlug: 'fix-unseekable-video',
+        ctaLabel: 'Open Unseekable Video Fixer',
+      },
+      {
+        prompt: 'Need to shrink the analyzed video under Discord’s 10MB cap?',
+        targetSlug: 'compress-video-to-exact-size',
+        ctaLabel: 'Compress Video to Exact MB',
       },
     ],
   },

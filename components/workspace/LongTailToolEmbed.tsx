@@ -8,6 +8,7 @@ import { AspectRatioCropperTool } from '@/components/tools/AspectRatioCropperToo
 import { SpeedReverseTool } from '@/components/tools/SpeedReverseTool';
 import { MetadataScrubberTool } from '@/components/tools/MetadataScrubberTool';
 import { UnseekableFixerTool } from '@/components/tools/UnseekableFixerTool';
+import { WebCodecsXRayLab } from '@/components/tools/WebCodecsXRayLab';
 
 interface LongTailToolEmbedProps {
   preset: LongTailPreset;
@@ -42,5 +43,7 @@ export function LongTailToolEmbed({ preset }: LongTailToolEmbedProps) {
       return <MetadataScrubberTool />;
     case 'repair':
       return <UnseekableFixerTool />;
+    case 'xray':
+      return <WebCodecsXRayLab initialFocus={preset.focus} />;
   }
 }

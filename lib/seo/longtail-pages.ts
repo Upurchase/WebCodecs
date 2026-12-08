@@ -28,6 +28,10 @@ export type LongTailPreset =
   | {
       kind: 'repair';
       focus: 'webm-cues' | 'mp4-moov';
+    }
+  | {
+      kind: 'xray';
+      focus: 'gop-xray' | 'codec-matrix';
     };
 
 export interface LongTailLandingPage {
@@ -876,6 +880,143 @@ export const LONGTAIL_LANDING_PAGES: LongTailLandingPage[] = [
     toolPreset: {
       kind: 'repair',
       focus: 'mp4-moov',
+    },
+  },
+
+  // ── 07. WebCodecs Frame & GOP X-Ray Lab (2 developer & creator workflows) ───
+  {
+    slug: 'inspect-video-keyframes-and-gop-online',
+    route: '/inspect-video-keyframes-and-gop-online',
+    parentSlug: 'webcodecs-frame-xray-lab',
+    kicker: 'Bitstream Diagnostics · I-Frames, P/B Deltas & NAL Hex',
+    shortLabel: 'Inspect Video Keyframes & GOP Online',
+    metaTitle: 'Inspect Video Keyframes, Bitrate Spikes & GOP Online',
+    metaDescription:
+      'Visualize I-frame keyframes, delta packet sizes, bitrate spikes, and NAL headers inside MP4 or WebM files locally via WebCodecs—no FFmpeg install or upload.',
+    h1: 'Inspect Video Keyframes, GOP Intervals & Bitrate Spikes in Your Browser',
+    lead: 'See every compressed packet inside your MP4, MOV, WebM, or MKV file on a live timeline. Click any frame bar to hardware-decode its bitmap and inspect raw NAL headers locally.',
+    targetKeyword: 'inspect video keyframes and gop online',
+    problemHeading: 'Why GOP Keyframe Spacing Controls Scrubbing Speed and Bitrate Spikes',
+    problemParagraphs: [
+      'When an editor lags on timeline scrubbing or an upload spikes unexpectedly in size, the answer usually hides inside the Group of Pictures (GOP) structure—how often the encoder emits a full self-contained IDR keyframe versus tiny predictive delta frames. Normally checking keyframe spacing requires installing desktop ffprobe or Bitstream Analyzer binaries.',
+      'FrameFlow demuxes ISO BMFF and EBML packet indexes right inside browser memory and plots every frame’s compressed byte footprint. Clicking any frame locates its preceding keyframe slice, runs a real WebCodecs VideoDecoder pass measuring hardware latency in milliseconds, and exposes the leading packet bytes and AVC/HEVC NAL unit type.',
+    ],
+    specTableCaption: 'Key Bitstream Signals Revealed by the Frame & GOP X-Ray Timeline',
+    specColumns: ['Measured Signal', 'Healthy Streaming Range', 'What Extreme Values Mean'],
+    specRows: [
+      ['Keyframe Cadence (Max GOP)', '1.0s – 2.5s (30–75 frames)', '> 5.0s causes slow seek bars in browsers'],
+      ['I-Frame vs P-Frame Ratio', '3x – 12x larger I-frames', 'Tiny ratio signals under-compressed intra frames'],
+      ['AVC NAL Type 5 vs Type 1', 'Type 5 at GOP boundaries', 'Missing IDR boundaries break partial stream seeks'],
+    ],
+    workflowSteps: [
+      {
+        stage: 'Demux Any Local MP4 or WebM',
+        detail:
+          'Drop a recording or load the Multi-GOP Sample Clip—FrameFlow maps every frame offset and packet byte count instantaneously.',
+      },
+      {
+        stage: 'Click Any Packet Bar to Decode',
+        detail:
+          'Jump between keyframes or click delta frames to measure real WebCodecs decode time and inspect packet hex headers.',
+      },
+      {
+        stage: 'Fix Long-GOP Clips in 1 Click',
+        detail:
+          'If max GOP duration exceeds 3 seconds, export a fresh Tight 1s-Keyframe MP4 right from the inspector panel.',
+      },
+    ],
+    caveats: [
+      'Because container tables must be scanned completely to map every packet, keep analyzed clips under 300 MB inside browser tabs.',
+      'Decoding a late delta frame inside an ultra-long GOP decodes every packet from the last keyframe forward—this accurately shows why long-GOP files scrub slowly.',
+    ],
+    faqs: [
+      {
+        question: 'Can I inspect H.264, HEVC, VP9, and AV1 keyframes without installing ffprobe?',
+        answer:
+          'Yes. FrameFlow’s browser demuxer parses ISO BMFF and Matroska/WebM sample tables natively in TypeScript and plots keyframes and delta packets instantly with zero downloads.',
+      },
+      {
+        question: 'What does Packets Decoded to Reach Frame tell me?',
+        answer:
+          'An IDR keyframe requires decoding only 1 packet, whereas frame 149 inside a 150-frame GOP requires decoding 150 packets first. Higher packet counts explain why seeking stalls on long-GOP footage.',
+      },
+      {
+        question: 'Do my videos get uploaded while generating the bitrate chart?',
+        answer:
+          'No. All demuxing, hex inspection, and WebCodecs decoding happen completely inside your browser tab.',
+      },
+    ],
+    toolPreset: {
+      kind: 'xray',
+      focus: 'gop-xray',
+    },
+  },
+  {
+    slug: 'test-browser-webcodecs-hardware-support',
+    route: '/test-browser-webcodecs-hardware-support',
+    parentSlug: 'webcodecs-frame-xray-lab',
+    kicker: 'WebCodecs API Benchmark · GPU Decode & Encode Matrix',
+    shortLabel: 'Test Browser WebCodecs Codec Support',
+    metaTitle: 'Test Browser WebCodecs Hardware Decode & Encode Matrix',
+    metaDescription:
+      'Benchmark real WebCodecs VideoDecoder and VideoEncoder hardware vs software support for H.264, HEVC, VP8, VP9, and AV1 on your device and export JSON.',
+    h1: 'Live Browser WebCodecs Hardware Codec Support Tester & JSON Matrix',
+    lead: 'Check exactly which video codecs—H.264, H.265/HEVC, VP8, VP9, and AV1 at 1080p and 4K—your current browser and GPU hardware accelerate natively via WebCodecs.',
+    targetKeyword: 'test browser webcodecs hardware support',
+    problemHeading: 'Why Feature-Detecting Real WebCodecs Profiles Prevents Silent Export Failures',
+    problemParagraphs: [
+      'Unlike HTML5 canPlayType, WebCodecs hardware acceleration varies drastically across GPUs, Android chipsets, macOS Safari builds, and Linux Chromium flags. A browser might decode 4K HEVC in hardware while rejecting 4K AV1 encoding, or support H.264 Main Level 4.0 in software only.',
+      'Instead of relying on static browser compatibility tables, this live benchmark calls VideoDecoder.isConfigSupported and VideoEncoder.isConfigSupported directly on your active browser session—distinguishing prefer-hardware from prefer-software—and lets developers copy a structured JSON capability report in one click.',
+    ],
+    specTableCaption: 'Codec Profiles Probed Against Your Active GPU & Browser Engine',
+    specColumns: ['Codec Family', 'Probed Profiles', 'Primary Browser Use Case'],
+    specRows: [
+      ['H.264 / AVC', 'High L4.0 (1080p) & L5.1 (4K)', 'Universal MP4 export for iOS, Android, Discord & web'],
+      ['H.265 / HEVC', 'Main L4.0 & Main 10-bit HDR', 'Modern iPhone/camera MOV & 10-bit footage decoding'],
+      ['VP8 & VP9', 'VP8 720p & VP9 Profile 0 1080p', 'Chrome/Firefox MediaRecorder WebM capture & playback'],
+      ['AV1', 'Main L4.0 (1080p) & L5.0 (4K)', 'Next-gen royalty-free high-efficiency streaming'],
+    ],
+    workflowSteps: [
+      {
+        stage: 'Automatic Live Device Probe',
+        detail:
+          'Opening this page immediately queries VideoDecoder and VideoEncoder across 8 real 1080p/4K codec configurations.',
+      },
+      {
+        stage: 'Compare Hardware vs Software Paths',
+        detail:
+          'Verify whether H.264, HEVC, VP9, or AV1 runs on dedicated silicon or falls back to CPU software routines.',
+      },
+      {
+        stage: 'Copy JSON Report or Test a Real Clip',
+        detail:
+          'Export the JSON matrix for bug reports or drop a real video clip above to benchmark live frame decode latency.',
+      },
+    ],
+    caveats: [
+      'A browser reporting isConfigSupported: true confirms driver/profile registration; extremely high-FPS 4K streams or simultaneous open video tabs can still exhaust mobile decoder pools.',
+      'Firefox supports WebCodecs decoding broadly while hardware H.264 encoding support varies by OS and browser version—the matrix reflects your exact build honestly.',
+    ],
+    faqs: [
+      {
+        question: 'How is this test different from MediaSource.isTypeSupported or canPlayType?',
+        answer:
+          'canPlayType returns vague strings like "probably" without distinguishing hardware GPU silicon from software CPU fallback. WebCodecs isConfigSupported explicitly tests exact resolution, bitrate, and hardwareAcceleration preference.',
+      },
+      {
+        question: 'Why does H.265/HEVC show supported on Safari or Chrome on one device but not another?',
+        answer:
+          'HEVC WebCodecs support depends on both browser entitlement and underlying hardware decoder silicon (such as Apple Silicon, Intel QuickSync, NVIDIA NVDEC, or Qualcomm MediaCodec).',
+      },
+      {
+        question: 'Does running this hardware benchmark send device telemetry anywhere?',
+        answer:
+          'No. Every capability probe runs strictly locally inside your browser tab, and the Copy JSON Report button stays entirely under your control.',
+      },
+    ],
+    toolPreset: {
+      kind: 'xray',
+      focus: 'codec-matrix',
     },
   },
 ];

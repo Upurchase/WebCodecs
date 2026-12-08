@@ -58,7 +58,7 @@ export function SiteHeader() {
             href="/#tools"
             className="hidden sm:inline-flex items-center justify-center px-4 py-2 text-sm font-medium text-white bg-[#2563EB] rounded-lg hover:bg-[#1D4ED8] transition-colors whitespace-nowrap shrink-0"
           >
-            All 6 Tools
+            All 7 Tools
           </Link>
           <button
             type="button"

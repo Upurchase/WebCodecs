@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { demuxEbmlVideoTrack, probeEbmlMetadataFromFile } from './ebml-demuxer';
 
-function encodeVintSize(value: number): Uint8Array {
+function encodeVintSize(value: number): Uint8Array<ArrayBuffer> {
   if (value < 0x7f) {
     return new Uint8Array([0x80 | value]);
   }
@@ -16,7 +16,7 @@ function encodeVintSize(value: number): Uint8Array {
   ]);
 }
 
-function ebmlEl(idBytes: number[], payload: Uint8Array): Uint8Array {
+function ebmlEl(idBytes: number[], payload: Uint8Array): Uint8Array<ArrayBuffer> {
   const sizeBytes = encodeVintSize(payload.length);
   const out = new Uint8Array(idBytes.length + sizeBytes.length + payload.length);
   out.set(idBytes, 0);
@@ -25,7 +25,7 @@ function ebmlEl(idBytes: number[], payload: Uint8Array): Uint8Array {
   return out;
 }
 
-function concatArrays(parts: Uint8Array[]): Uint8Array {
+function concatArrays(parts: Uint8Array[]): Uint8Array<ArrayBuffer> {
   const total = parts.reduce((acc, p) => acc + p.length, 0);
   const out = new Uint8Array(total);
   let off = 0;
@@ -36,7 +36,12 @@ function concatArrays(parts: Uint8Array[]): Uint8Array {
   return out;
 }
 
-function makeSimpleBlock(trackNum: number, relTimeMs: number, flags: number, frame: Uint8Array): Uint8Array {
+function makeSimpleBlock(
+  trackNum: number,
+  relTimeMs: number,
+  flags: number,
+  frame: Uint8Array
+): Uint8Array<ArrayBuffer> {
   const trackVint = encodeVintSize(trackNum);
   const payload = new Uint8Array(trackVint.length + 3 + frame.length);
   payload.set(trackVint, 0);
@@ -53,7 +58,7 @@ function buildSyntheticMkv(options: {
   width: number;
   height: number;
   durationMs: number;
-}): Uint8Array {
+}): Uint8Array<ArrayBuffer> {
   const enc = new TextEncoder();
 
   // EBML Header (0x1A45DFA3)

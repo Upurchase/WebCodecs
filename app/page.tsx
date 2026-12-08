@@ -11,6 +11,7 @@ import {
   Lock,
   Cpu,
   HardDrive,
+  Activity,
 } from 'lucide-react';
 import { HUB_SEO, TOOLS_REGISTRY, ToolSlug } from '@/lib/seo/tools-registry';
 import { getLongTailPagesForParent } from '@/lib/seo/longtail-pages';
@@ -25,6 +26,7 @@ const TOOL_ICONS: Record<ToolSlug, React.ComponentType<{ className?: string }>> 
   'reverse-and-speed-video': Repeat,
   'remove-video-metadata': ShieldCheck,
   'fix-unseekable-video': Wrench,
+  'webcodecs-frame-xray-lab': Activity,
 };
 
 export default function HomePage() {
@@ -66,11 +68,17 @@ export default function HomePage() {
               >
                 Compress Video to 10MB
               </Link>
+              <Link
+                href="/webcodecs-frame-xray-lab"
+                className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-[#111827] bg-[#FFFFFF] border border-[#E5E7EB] rounded-lg hover:border-[#2563EB]/60 transition-colors whitespace-nowrap"
+              >
+                Open WebCodecs X-Ray Lab
+              </Link>
             </div>
           </div>
         </section>
 
-        {/* Primary 6-Tool Workbench Grid */}
+        {/* Primary 7-Tool Workbench Grid */}
         <section id="tools" aria-labelledby="tools-grid-heading" className="py-12">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-7">
             <div>
@@ -78,7 +86,7 @@ export default function HomePage() {
                 id="tools-grid-heading"
                 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-[#111827]"
               >
-                Six Focused Video Utilities
+                Seven Focused Video Utilities
               </h2>
               <p className="text-sm text-[#4B5563] mt-1">
                 Each utility opens into a clean, dedicated workspace with transparent capability checks.
@@ -95,11 +103,14 @@ export default function HomePage() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {TOOLS_REGISTRY.map((tool) => {
               const Icon = TOOL_ICONS[tool.slug];
+              const isMarqueeLab = tool.slug === 'webcodecs-frame-xray-lab';
               return (
                 <Link
                   key={tool.slug}
                   href={tool.route}
-                  className="group bg-[#FFFFFF] border border-[#E5E7EB] rounded-xl p-6 flex flex-col justify-between gap-6 hover:border-[#2563EB]/60 transition-colors"
+                  className={`group bg-[#FFFFFF] border border-[#E5E7EB] rounded-xl p-6 flex flex-col justify-between gap-6 hover:border-[#2563EB]/60 transition-colors ${
+                    isMarqueeLab ? 'md:col-span-2 lg:col-span-3' : ''
+                  }`}
                 >
                   <div className="space-y-3.5">
                     <div className="flex items-center justify-between">
@@ -113,13 +124,13 @@ export default function HomePage() {
                       {tool.shortName}
                     </h3>
 
-                    <p className="text-sm text-[#4B5563] leading-relaxed">
+                    <p className={`text-sm text-[#4B5563] leading-relaxed ${isMarqueeLab ? 'max-w-3xl' : ''}`}>
                       {tool.cardSummary}
                     </p>
                   </div>
 
                   <div className="pt-4 border-t border-[#E5E7EB] flex items-center justify-between text-xs font-medium text-[#111827] group-hover:text-[#2563EB] transition-colors">
-                    <span>Open Workspace</span>
+                    <span>{isMarqueeLab ? 'Launch Interactive Bitstream & Codec Lab' : 'Open Workspace'}</span>
                     <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
                   </div>
                 </Link>

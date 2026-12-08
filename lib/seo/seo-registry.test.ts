@@ -8,15 +8,15 @@ import {
 } from './longtail-pages';
 
 describe('SEO registry & anti-cannibalization invariants', () => {
-  it('uses https://frameflow-studio.ai.studio as canonical production domain', () => {
-    assert.equal(DEFAULT_SITE_URL, 'https://frameflow-studio.ai.studio');
+  it('uses https://webcodecsapi.vercel.app as canonical production domain', () => {
+    assert.equal(DEFAULT_SITE_URL, 'https://webcodecsapi.vercel.app');
     assert.ok(!DEFAULT_SITE_URL.includes('run.app'));
     assert.ok(!DEFAULT_SITE_URL.includes('frameflow.studio'));
   });
 
-  it('defines 6 core tools and 12 long-tail landing pages (2 per core tool)', () => {
-    assert.equal(TOOLS_REGISTRY.length, 6);
-    assert.equal(LONGTAIL_LANDING_PAGES.length, 12);
+  it('defines 7 core tools and 14 long-tail landing pages (2 per core tool)', () => {
+    assert.equal(TOOLS_REGISTRY.length, 7);
+    assert.equal(LONGTAIL_LANDING_PAGES.length, 14);
 
     for (const tool of TOOLS_REGISTRY) {
       const children = getLongTailPagesForParent(tool.slug);
